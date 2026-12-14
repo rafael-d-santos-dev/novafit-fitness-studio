@@ -14,117 +14,96 @@ NovaFit combines a cinematic visual identity, interactive training experiences, 
 
 ## Overview
 
-NovaFit is a conversion-focused fitness studio website designed around a premium **Cinematic Tech** visual direction.
+NovaFit is a single-page fitness studio showcase built around an alternating-polarity **Architectural Editorial** direction (**Obsidian**, **Daylight Chalk**, **Graphite**, and **Electric Lime**).
 
-The experience uses an Obsidian and Graphite foundation, Electric Lime accents, Ice White typography, editorial compositions, and athletic photography to communicate performance, technology, and modern training.
+Rather than repeating uniform dark boxes down the page, the layout alternates high-contrast dark photography, crisp daylight concrete surfaces, a sticky split-screen discipline selector, a weekly timetable matrix with a live session lens, and a full-width Electric Lime closing statement—connecting visitor intent directly to the trial request summary.
 
-The project demonstrates frontend development skills through reusable components, typed mock data, interactive UI, responsive layouts, accessibility considerations, and a predefined conversational assistant experience.
+The project demonstrates frontend engineering through reusable components, typed mock data, shared React context, keyboard-accessible interactive widgets, GSAP scroll choreography, and a predefined conversational guide.
 
 ## Visual Direction
 
-**NOVAFIT — CINEMATIC TECH**
+**NOVAFIT — ARCHITECTURAL EDITORIAL & PERFORMANCE FLOOR**
 
 - Obsidian: `#0A0A0A`
 - Graphite: `#171717`
+- Chalk / Ice White: `#F2F4EF` (with `#4A4C46` muted copy and `#3F6212` daylight accent on light surfaces)
 - Electric Lime: `#B7F34A`
-- Ice White: `#F2F4EF`
 
-The interface combines large condensed headlines, technical labels, asymmetric layouts, subtle transitions, structured content, and carefully framed photography.
-
-The redesign emphasizes a progressive narrative across the homepage rather than a conventional fitness business template.
+Typography pairs condensed athletic display headlines (**Archivo**, `font-stretch: 75%`) with **Inter** for readable prose and tabular figures (`tabular-nums`), anchored by a custom geometric SVG `<Wordmark />` and `<BrandMark />`.
 
 ## Main Features
 
-### 1. Cinematic Homepage
+### 1. Full-Bleed Hero & Daylight Studio Intro (`#top`, `#space`)
 
-- Responsive navigation with an accessible mobile menu.
-- Athletic hero composition with editorial typography.
-- Performance-focused studio introduction.
-- Responsive layouts and image treatments.
-- Subtle CSS transitions and reduced-motion support.
+- Sticky responsive navbar with custom SVG wordmark, deterministic `mobile-navigation-drawer`, `Escape` focus restoration, and zero horizontal overflow down to `320px`.
+- Full-bleed athletic hero (`hero.webp`) with directional contrast scrim, bottom-anchored display typography, and single primary action (`Explore training`).
+- Immediate polarity shift into a daylight Chalk (`#F2F4EF`) studio introduction (`studio.webp`) paired with three hairline editorial principles (*Structure*, *Progress*, *Welcome*).
+- GSAP + ScrollTrigger entrance and scroll choreography guarded by `prefers-reduced-motion: no-preference`.
 
-### 2. Training Programs
+### 2. Training Disciplines — Sticky Split-Screen (`#train`)
 
-Four illustrative training categories:
+Four illustrative programs:
 
 - Strength Training
-- Functional Training
-- HIIT
+- Functional Fitness
+- HIIT Conditioning
 - Personal Training
 
 Features:
-- Interactive category filters.
-- Dynamic program card layouts.
-- Program selection connected to the trial request form.
-- Accessible filter states and result announcements.
+- Sticky full-height visual preview paired with an interactive poster-scale discipline index.
+- Expandable focus points, descriptions, and direct links to the weekly timetable.
+- Selection synced with `TrialSelectionContext` to prefill the trial summary and form.
 
-### 3. Coaches & Weekly Schedule
+### 3. Weekly Timetable & Session Lens (`#week`)
 
-- Four fictional trainer profiles.
-- Weekly schedule with seven selectable days.
-- Keyboard-operable day selector.
-- Class information including time, coach, duration, program, and intensity.
-- Dedicated empty state for days without scheduled classes.
+- Graphite (`#171717`) section featuring a 7-day WAI-ARIA `tablist` with arrow-key navigation and mobile prev/next day controls.
+- Temporal class matrix with tabular timestamps, coach, duration, and intensity.
+- Sticky `Session lens` detail panel with direct `"Prefill trial with {Program}"` action.
+- Dedicated `Rest & Recovery Day` empty state on Sunday.
 
-### 4. Membership Plans
+### 4. Coaches Gallery (`#coaches`)
 
-Three illustrative membership tiers:
+- Four fictional trainer profiles (*Maya R.*, *Dario M.*, *Inês C.*, *Kenji T.*) displayed in an asymmetric staggered portrait gallery.
+- Expandable inline bio and illustrative timetable sessions (`Bio & sessions`).
+- Explicit portfolio demonstration disclosure.
+
+### 5. Membership Plans (`#membership`)
+
+Three illustrative commitment tiers on a daylight Chalk (`#F2F4EF`) rail:
 
 - Starter
-- Performance
+- Performance (recommended tier with full Electric Lime `#B7F34A` polarity inversion)
 - Unlimited
 
 Features:
-- Responsive membership cards.
-- Clear plan comparisons.
-- Recommended plan styling.
-- Plan selection connected to the trial request form.
+- Joined 3-column desktop comparison rail and single-open mobile accordion.
+- Plan selection synced directly with the trial request form.
+- Explicit fictional-pricing disclosure; no checkout or payment processing.
 
-All prices and benefits are fictional demonstration data. No checkout or payment processing is implemented.
+### 6. Studio Guide — Assistant Concept & Trial Request Form (`#trial`)
 
-### 5. NovaFit Intelligence — Assistant Concept
+- Unboxed live selection summary (`Program`, `Membership`, `Contact method`) alongside three numbered intro steps.
+- Subordinated `Open Studio Guide` trigger and floating `Studio Guide` widget powered by a deterministic decision flow (`data/assistant-flow.ts`).
+- Client-side validated form with accessible labels, `[role="alert"]` error summary focus, conditional phone validation, double-submit guard, and confirmation state stating nothing is sent, stored, or booked.
 
-A predefined conversational guide designed to help visitors explore training goals and identify a suitable program and membership option.
-
-Features:
-- Goal-based conversation flow.
-- Strength and muscle, conditioning, and personal coaching paths.
-- Contextual program and membership recommendations.
-- Integration with the existing trial selection context.
-- Recommendation actions that prefill the trial request form.
-- Reset and conversation controls.
-- Responsive floating assistant interface.
-
-> **Important:** NovaFit Intelligence is a concept demonstration, not a live AI integration. Its conversation is powered by a predefined decision flow and local application state. It does not use an LLM, external AI API, backend service, or remote knowledge base.
-
-### 6. Trial Request Form
-
-- Accessible form labels and validation.
-- Conditional phone validation.
-- Error summary and screen-reader announcements.
-- Selected program and membership prefill.
-- Demo acknowledgment.
-- Simulated submission and confirmation state.
-
-The form does not send, store, or process submissions on a server.
+> **Important:** Studio Guide is a concept demonstration, not a live AI integration. Its conversation uses a predefined decision tree and local application state without an LLM, external AI API, backend service, or remote database.
 
 ### 7. Additional Features
 
-- FAQ accordion.
-- Privacy and Terms demonstration pages.
-- Accessible navigation and interaction patterns.
-- Image loading fallback.
-- Reduced-motion support.
-- Responsive layouts designed for mobile and desktop.
+- Graphite FAQ accordion (`#faq`) focused on decision-blocking questions.
+- Full-width Electric Lime closing band (`FinalCta`) above a quiet Obsidian footer.
+- `/privacy` and `/terms` demonstration pages.
+- Resilient `SafeImage` loading fallback.
 
 ---
 
 ## Technology Stack
 
-- **Next.js 16** — App Router
+- **Next.js 16.5.1** — App Router (Turbopack)
 - **React 19**
 - **TypeScript**
 - **Tailwind CSS v4**
+- **GSAP (`gsap` / `ScrollTrigger`)**
 - **Lucide React**
 - **class-variance-authority**
 - **clsx**
@@ -151,25 +130,29 @@ components/
     hero.tsx
     studio-intro.tsx
     programs-section.tsx
-    trainers-section.tsx
     schedule-section.tsx
+    trainers-section.tsx
     membership-section.tsx
     trial-section.tsx
     faq-section.tsx
     final-cta.tsx
 
   assistant-widget.tsx
+  button.tsx
+  class-list.tsx
+  faq-accordion.tsx
+  footer.tsx
+  legal-page.tsx
+  membership-card.tsx
+  navbar.tsx
+  program-card.tsx
+  safe-image.tsx
+  schedule-selector.tsx
+  scroll-choreography.tsx
+  trainer-card.tsx
   trial-request-form.tsx
   trial-selection-context.tsx
-  program-card.tsx
-  program-filters.tsx
-  trainer-card.tsx
-  schedule-selector.tsx
-  class-list.tsx
-  membership-card.tsx
-  faq-accordion.tsx
-  navbar.tsx
-  footer.tsx
+  wordmark.tsx
 
 data/
   programs.ts
@@ -182,10 +165,11 @@ data/
 lib/
 types/
 public/
+  icon.svg
   images/
 ```
 
-The structure above highlights the main application areas. Some additional shared UI components and utilities are omitted for brevity.
+The structure above highlights the main application areas. Additional shared utilities and unused legacy helpers omitted from the homepage flow are left out for brevity.
 
 ### Data Organization
 
@@ -244,19 +228,16 @@ The repository can be imported into Vercel for deployment using its Next.js inte
 
 ## Accessibility & Responsive Design
 
-Accessibility and responsive behavior are considered throughout the interface.
+Accessibility and responsive behavior are considered throughout the interface:
 
-Implemented considerations include:
-
-- Semantic HTML structure.
-- Accessible navigation controls.
-- Keyboard-operable schedule selector.
-- Accessible filter and accordion states.
-- Form labels, validation feedback, and error announcements.
-- Visible focus states.
-- Minimum touch target sizing for important controls.
-- Reduced-motion preferences.
-- Responsive layouts for narrow mobile screens and larger displays.
+- Semantic HTML structure and sequential chapter headings.
+- Accessible mobile navigation drawer (`aria-expanded`, deterministic `aria-controls`, initial link focus, `Escape` close with focus return).
+- Keyboard-operable 7-day schedule selector (`role="tablist"`, arrow-key navigation).
+- Expandable discipline, coach, membership, and FAQ accordions.
+- Form labels, validation feedback, `aria-invalid`, and `[role="alert"]` error summary focus management.
+- Surface-scoped `:focus-visible` outlines across dark, chalk (`#F2F4EF`), and lime (`#B7F34A`) surfaces.
+- Minimum `44×44px` touch targets on mobile controls and zero horizontal overflow from `320px` through `1440px`.
+- `prefers-reduced-motion` support across CSS animations and GSAP scroll choreography.
 
 These implementations are not a substitute for a complete manual accessibility audit with assistive technologies.
 
