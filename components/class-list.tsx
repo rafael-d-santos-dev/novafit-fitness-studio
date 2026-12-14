@@ -1,21 +1,21 @@
 'use client'
 
-import { ArrowUpRight, CalendarX2 } from 'lucide-react'
-import { useTrialSelection } from '@/components/trial-selection-context'
-import { programsById } from '@/data/programs'
+import { CalendarX2, Check } from 'lucide-react'
 import { trainersById } from '@/data/trainers'
 import { cn } from '@/lib/utils'
 import type { ScheduledClass } from '@/types'
 
-const intensityStyles: Record<ScheduledClass['intensity'], string> = {
-  Low: 'border-border-strong bg-surface text-muted-foreground',
-  Moderate: 'border-border-strong bg-surface text-foreground',
-  High: 'border-accent/50 bg-accent/10 text-accent',
-}
-
-export function ClassList({ classes, dayLabel }: { classes: ScheduledClass[]; dayLabel: string }) {
-  const { setProgram } = useTrialSelection()
-
+export function ClassList({
+  classes,
+  dayLabel,
+  selectedClassId,
+  onSelectClass,
+}: {
+  classes: ScheduledClass[]
+  dayLabel: string
+  selectedClassId?: string
+  onSelectClass: (session: ScheduledClass) => void
+}) {
   if (classes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-border-strong bg-surface/60 px-6 py-16 text-center">
@@ -23,9 +23,7 @@ export function ClassList({ classes, dayLabel }: { classes: ScheduledClass[]; da
           <CalendarX2 aria-hidden="true" className="size-6 text-accent" />
         </div>
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-            Rest &amp; Recovery Day
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Rest &amp; Recovery Day</p>
           <p className="font-display-tight text-2xl font-extrabold uppercase text-foreground sm:text-3xl">
             No sample classes on {dayLabel}
           </p>
@@ -38,72 +36,45 @@ export function ClassList({ classes, dayLabel }: { classes: ScheduledClass[]; da
   }
 
   return (
-    <ul className="divide-y divide-border border-y border-border-strong">
+    <ul className="divide-y divide-border border-y border-border-strong" aria-label={`${dayLabel} timetable`}>
       {classes.map((session) => {
-        const program = programsById[session.programId]
         const trainer = trainersById[session.trainerId]
+        const isSelected = session.id === selectedClassId
+
         return (
-          <li
-            key={session.id}
-            className="grid grid-cols-[4.5rem_1fr] items-start gap-x-4 gap-y-4 py-6 transition-colors hover:bg-surface/40 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:px-2 lg:grid-cols-[6.5rem_1.5fr_1fr_7.5rem_auto]"
-          >
-            <p className="font-display-tight text-3xl font-extrabold tabular-nums text-foreground sm:text-4xl">
-              <time>{session.startTime}</time>
-            </p>
+          <li key={session.id}>
+            <button
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectClass(session)}
+              className={cn(
+                'grid min-h-16 w-full grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-3 py-4 text-left transition-colors duration-150 sm:px-4',
+                isSelected ? 'bg-surface-raised' : 'bg-transparent hover:bg-surface/60',
+              )}
+            >
+              <span className="font-display-tight text-2xl font-extrabold tabular-nums text-foreground sm:text-3xl">
+                <time>{session.startTime}</time>
+              </span>
 
-            <div className="min-w-0">
-              <h3 className="text-base font-semibold text-foreground sm:text-lg">{session.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                with {trainer?.displayName ?? 'a coach'} · {session.durationMinutes} min
-              </p>
-
-              {/* Visible below lg so Program and Intensity remain readable at 320px–1023px (including 640px–767px) */}
-              <div className="mt-3 flex flex-wrap items-center gap-2.5 lg:hidden">
-                <span className="text-xs font-medium text-muted-foreground">
-                  <span className="sr-only">Program: </span>
-                  {program.name}
+              <span className="min-w-0">
+                <span className="block text-base font-semibold text-foreground">{session.name}</span>
+                <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
+                  {trainer?.displayName ?? 'Coach'} · {session.durationMinutes} min · {session.intensity} intensity
                 </span>
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]',
-                    intensityStyles[session.intensity],
-                  )}
-                >
-                  <span className="sr-only">Intensity: </span>
-                  {session.intensity}
-                </span>
-              </div>
-            </div>
+              </span>
 
-            <p className="hidden text-sm text-muted-foreground lg:block">
-              <span className="sr-only">Program: </span>
-              {program.name}
-            </p>
-
-            <div className="hidden lg:block">
               <span
                 className={cn(
-                  'inline-flex items-center rounded-sm border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]',
-                  intensityStyles[session.intensity],
+                  'inline-flex items-center gap-1 rounded-sm border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em]',
+                  isSelected
+                    ? 'border-accent bg-accent text-accent-foreground'
+                    : 'border-border-strong text-muted-foreground',
                 )}
               >
-                <span className="sr-only">Intensity: </span>
-                {session.intensity}
+                {isSelected && <Check aria-hidden="true" className="size-3.5" />}
+                <span>{isSelected ? 'Active' : 'Inspect'}</span>
               </span>
-            </div>
-
-            <a
-              href="#trial-form"
-              onClick={() => setProgram(session.programId)}
-              className="col-span-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm border border-border-strong bg-surface px-4 text-xs font-semibold uppercase tracking-[0.1em] text-foreground transition-colors hover:border-accent hover:text-accent sm:col-span-1 sm:w-auto"
-            >
-              Request trial
-              <span className="sr-only">
-                {' '}
-                for {session.name}, {dayLabel} at {session.startTime}
-              </span>
-              <ArrowUpRight aria-hidden="true" className="size-3.5 text-accent" />
-            </a>
+            </button>
           </li>
         )
       })}

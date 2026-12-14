@@ -40,7 +40,7 @@ function createInitialEntries(): ConversationEntry[] {
 
 export function OpenAssistantButton({
   className,
-  children = 'Open Concept Guide',
+  children = 'Open Studio Guide',
 }: {
   className?: string
   children?: ReactNode
@@ -48,12 +48,12 @@ export function OpenAssistantButton({
   return (
     <Button
       type="button"
-      variant="primary"
-      size="md"
+      variant="secondary"
+      size="sm"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_ASSISTANT_EVENT))}
       className={className}
     >
-      <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+      <Sparkles aria-hidden="true" className="size-4 shrink-0 text-accent" />
       <span>{children}</span>
       <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
     </Button>
@@ -162,13 +162,8 @@ export function AssistantWidget() {
         >
           <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border-strong bg-surface px-4 py-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                <span className="text-accent">Guide</span>
-                <span aria-hidden="true" className="text-border-strong">
-                  //
-                </span>
-                <span>Concept Demonstration</span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="text-accent">Guide</span> · Concept Demonstration
               </p>
               <h2 id={titleId} className="font-display-tight mt-1 text-2xl font-extrabold uppercase text-foreground">
                 NovaFit Assistant
@@ -222,14 +217,11 @@ export function AssistantWidget() {
               return (
                 <div key={entry.id} className="space-y-3">
                   <div className="rounded-sm border border-border-strong/80 bg-surface px-3.5 py-3">
-                    <p className="mb-1.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       <span aria-hidden="true" className="tabular-nums text-accent">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span aria-hidden="true" className="text-border-strong">
-                        //
-                      </span>
-                      <span>Studio Guide</span>
+                        {String(idx + 1).padStart(2, '0')}.
+                      </span>{' '}
+                      Studio Guide
                     </p>
                     <p className="text-sm leading-relaxed text-foreground">{entry.text}</p>
                   </div>
@@ -238,14 +230,8 @@ export function AssistantWidget() {
                     <div className="space-y-3 rounded-sm border border-accent bg-surface-raised p-3.5">
                       {recommendedProgram && (
                         <div className="border-b border-border pb-3">
-                          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                            <span aria-hidden="true" className="tabular-nums">
-                              01
-                            </span>
-                            <span aria-hidden="true" className="text-border-strong">
-                              //
-                            </span>
-                            <span>Program Match</span>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                            01. Program Match
                           </p>
                           <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
                             <p className="font-display-tight text-xl font-extrabold uppercase text-foreground">
@@ -258,7 +244,9 @@ export function AssistantWidget() {
                           <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                             {recommendedProgram.focus.map((item) => (
                               <li key={item} className="flex items-center gap-1.5">
-                                <span aria-hidden="true" className="size-1 bg-accent" />
+                                <span aria-hidden="true" className="text-accent">
+                                  ·
+                                </span>
                                 {item}
                               </li>
                             ))}
@@ -269,14 +257,8 @@ export function AssistantWidget() {
                       {recommendedPlan && (
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                              <span aria-hidden="true" className="tabular-nums">
-                                02
-                              </span>
-                              <span aria-hidden="true" className="text-border-strong">
-                                //
-                              </span>
-                              <span>{recommendedPlan.recommended ? 'Recommended Plan' : 'Membership Option'}</span>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                              02. {recommendedPlan.recommended ? 'Recommended Plan' : 'Membership Option'}
                             </p>
                             <span className="text-xs font-semibold tabular-nums text-foreground">
                               ${recommendedPlan.priceUsd} USD {recommendedPlan.billingPeriod}
@@ -321,9 +303,8 @@ export function AssistantWidget() {
           </div>
 
           <div className="max-h-[45%] shrink-0 overflow-y-auto border-t border-border-strong bg-surface px-4 py-3">
-            <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              <span aria-hidden="true" className="size-1 rounded-full bg-accent" />
-              <span>Choose a response</span>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Choose a response
             </p>
             <div className="flex flex-col gap-1.5">
               {currentStep.options.map((option) => (
@@ -353,10 +334,10 @@ export function AssistantWidget() {
         aria-label={open ? 'Close NovaFit concept assistant' : 'Open NovaFit concept assistant'}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-lg shadow-black/70 transition-colors sm:h-12 sm:min-w-12 sm:gap-2 sm:px-4 sm:text-xs sm:tracking-[0.08em]',
+          'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-md shadow-black/60 transition-colors sm:h-11 sm:gap-2 sm:px-3.5 sm:text-xs',
           open
-            ? 'border-border-strong bg-surface-raised text-foreground hover:border-accent hover:text-accent'
-            : 'border-accent bg-accent text-accent-foreground hover:bg-accent-hover',
+            ? 'border-accent bg-surface-raised text-accent'
+            : 'border-border-strong bg-surface text-foreground hover:border-accent hover:text-accent',
         )}
       >
         {open ? (
@@ -369,7 +350,7 @@ export function AssistantWidget() {
           </>
         ) : (
           <>
-            <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
+            <MessageSquare aria-hidden="true" className="size-4 shrink-0 text-accent" />
             <span>
               <span className="sm:hidden">Guide</span>
               <span className="hidden sm:inline">Studio Guide</span>

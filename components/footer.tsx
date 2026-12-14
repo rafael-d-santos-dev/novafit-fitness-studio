@@ -3,7 +3,8 @@ import { Wordmark } from '@/components/wordmark'
 
 const footerLinks = [
   { href: '/#top', label: 'Home' },
-  { href: '/#programs', label: 'Programs' },
+  { href: '/#train', label: 'Train' },
+  { href: '/#week', label: 'Week' },
   { href: '/#membership', label: 'Membership' },
   { href: '/#trial', label: 'Contact' },
   { href: '/privacy', label: 'Privacy Policy' },

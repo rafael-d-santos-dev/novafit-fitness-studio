@@ -18,7 +18,6 @@ type Errors = Partial<Record<FieldName, string>>
 interface LocalFields {
   fullName: string
   email: string
-  contactMethod: ContactMethod
   phone: string
   message: string
   acknowledge: boolean
@@ -27,7 +26,6 @@ interface LocalFields {
 const emptyFields: LocalFields = {
   fullName: '',
   email: '',
-  contactMethod: 'email',
   phone: '',
   message: '',
   acknowledge: false,
@@ -35,7 +33,7 @@ const emptyFields: LocalFields = {
 
 const fieldOrder: FieldName[] = ['fullName', 'email', 'program', 'phone', 'message', 'acknowledge']
 
-function validate(fields: LocalFields, program: string): Errors {
+function validate(fields: LocalFields, program: string, contactMethod: ContactMethod): Errors {
   const errors: Errors = {}
   const name = fields.fullName.trim()
   if (!name) errors.fullName = 'Enter your full name.'
@@ -47,7 +45,7 @@ function validate(fields: LocalFields, program: string): Errors {
 
   if (!program) errors.program = 'Choose the program you would like to try.'
 
-  if (fields.contactMethod === 'phone') {
+  if (contactMethod === 'phone') {
     const digits = fields.phone.replace(/\D/g, '')
     if (!fields.phone.trim()) errors.phone = 'Enter a phone number, or choose email as your contact method.'
     else if (digits.length < 7 || digits.length > 15 || /[^\d\s()+-]/.test(fields.phone))
@@ -108,7 +106,7 @@ const describedBy = (id: string, error?: string, hasHint?: boolean) =>
   error ? `${id}-error` : hasHint ? `${id}-hint` : undefined
 
 export function TrialRequestForm() {
-  const { program, plan, setProgram, setPlan } = useTrialSelection()
+  const { program, plan, contactMethod, setProgram, setPlan, setContactMethod } = useTrialSelection()
   const [fields, setFields] = useState<LocalFields>(emptyFields)
   const [errors, setErrors] = useState<Errors>({})
   const [submitAttempted, setSubmitAttempted] = useState(false)
@@ -120,12 +118,17 @@ export function TrialRequestForm() {
   const update = <K extends keyof LocalFields>(key: K, value: LocalFields[K]) => {
     const next = { ...fields, [key]: value }
     setFields(next)
-    if (submitAttempted) setErrors(validate(next, program))
+    if (submitAttempted) setErrors(validate(next, program, contactMethod))
   }
 
   const updateProgram = (value: ProgramId | '') => {
     setProgram(value)
-    if (submitAttempted) setErrors(validate(fields, value))
+    if (submitAttempted) setErrors(validate(fields, value, contactMethod))
+  }
+
+  const updateContactMethod = (method: ContactMethod) => {
+    setContactMethod(method)
+    if (submitAttempted) setErrors(validate(fields, program, method))
   }
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -133,7 +136,7 @@ export function TrialRequestForm() {
     if (status === 'submitting') return
 
     setSubmitAttempted(true)
-    const nextErrors = validate(fields, program)
+    const nextErrors = validate(fields, program, contactMethod)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       requestAnimationFrame(() => summaryRef.current?.focus())
@@ -155,6 +158,7 @@ export function TrialRequestForm() {
     setErrors({})
     setProgram('')
     setPlan('')
+    setContactMethod('email')
   }
 
   if (status === 'success') {
@@ -192,7 +196,7 @@ export function TrialRequestForm() {
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="mb-8 border-l-2 border-danger bg-danger/10 p-4 focus:outline-none"
+          className="mb-8 rounded-sm border border-danger bg-danger/10 p-4 focus:outline-none"
         >
           <p className="font-semibold text-danger">
             {errorEntries.length === 1 ? 'There is 1 problem' : `There are ${errorEntries.length} problems`} with your request
@@ -298,15 +302,15 @@ export function TrialRequestForm() {
                 key={method}
                 className={cn(
                   'flex cursor-pointer items-center gap-3 rounded-sm border px-4 py-3 text-sm capitalize transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
-                  fields.contactMethod === method ? 'border-accent text-foreground' : 'border-border-strong text-muted-foreground',
+                  contactMethod === method ? 'border-accent text-foreground' : 'border-border-strong text-muted-foreground',
                 )}
               >
                 <input
                   type="radio"
                   name="contactMethod"
                   value={method}
-                  checked={fields.contactMethod === method}
-                  onChange={() => update('contactMethod', method)}
+                  checked={contactMethod === method}
+                  onChange={() => updateContactMethod(method)}
                   className="size-4 accent-accent focus-visible:outline-none"
                 />
                 {method}
@@ -315,7 +319,7 @@ export function TrialRequestForm() {
           </div>
         </fieldset>
 
-        {fields.contactMethod === 'phone' && (
+        {contactMethod === 'phone' && (
           <div className="sm:col-span-2">
             <Field id="trial-phone" label="Phone number" error={errors.phone} hint="Not required for email contact. Any format with 7 to 15 digits.">
               <input
@@ -386,12 +390,15 @@ export function TrialRequestForm() {
       </fieldset>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          <span className="text-accent" aria-hidden="true">
-            *
-          </span>{' '}
-          Required field
-        </p>
+        <div className="space-y-1 text-xs text-muted-foreground">
+          <p>
+            <span className="text-accent" aria-hidden="true">
+              *
+            </span>{' '}
+            Required field
+          </p>
+          <p>No data is sent, stored, or booked.</p>
+        </div>
         <Button type="submit" size="lg" disabled={isSubmitting} aria-disabled={isSubmitting}>
           {isSubmitting ? (
             <>

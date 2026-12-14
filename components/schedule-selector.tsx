@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, type KeyboardEvent } from 'react'
 import { weekdays } from '@/data/schedule'
 import { cn } from '@/lib/utils'
@@ -16,11 +17,19 @@ export const tabId = (day: Weekday) => `schedule-tab-${day}`
 
 export function ScheduleSelector({ value, onChange, counts, panelId }: ScheduleSelectorProps) {
   const tabRefs = useRef<Partial<Record<Weekday, HTMLButtonElement | null>>>({})
+  const currentIndex = Math.max(
+    0,
+    weekdays.findIndex((d) => d.value === value),
+  )
 
-  const focusDay = (index: number) => {
+  const focusDay = (index: number, moveFocus = true) => {
     const day = weekdays[(index + weekdays.length) % weekdays.length].value
     onChange(day)
-    tabRefs.current[day]?.focus()
+    const btn = tabRefs.current[day]
+    if (btn) {
+      btn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
+      if (moveFocus) btn.focus()
+    }
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -40,68 +49,79 @@ export function ScheduleSelector({ value, onChange, counts, panelId }: ScheduleS
   }
 
   return (
-    <div
-      role="tablist"
-      aria-label="Day of the week"
-      className="grid grid-cols-4 overflow-hidden rounded-sm border border-border-strong bg-background sm:grid-cols-7"
-    >
-      {weekdays.map((day, index) => {
-        const isActive = day.value === value
-        const dayIndex = String(index + 1).padStart(2, '0')
-        const count = counts[day.value]
+    <div className="flex items-stretch gap-2">
+      <button
+        type="button"
+        onClick={() => focusDay(currentIndex - 1, false)}
+        aria-label="Previous day"
+        className="inline-flex size-12 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-surface text-foreground transition-colors hover:border-accent hover:text-accent sm:hidden"
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </button>
 
-        return (
-          <button
-            key={day.value}
-            ref={(el) => {
-              tabRefs.current[day.value] = el
-            }}
-            id={tabId(day.value)}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            aria-controls={panelId}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onChange(day.value)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={cn(
-              'flex min-h-16 flex-col items-start justify-between gap-2 border-b border-r border-border px-3 py-3 text-left transition-colors focus-visible:-outline-offset-2 sm:items-center sm:border-b-0 sm:px-2 sm:py-4 sm:text-center sm:last:border-r-0 [&:nth-child(4n)]:border-r-0 sm:[&:nth-child(4n)]:border-r [&:nth-child(n+5)]:border-b-0',
-              isActive
-                ? 'bg-accent text-accent-foreground'
-                : 'bg-surface text-muted-foreground hover:bg-surface-raised hover:text-foreground',
-            )}
-          >
-            <span className="flex w-full items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] sm:justify-center sm:gap-1.5">
-              <span aria-hidden="true" className={cn('tabular-nums', isActive ? 'text-accent-foreground/75' : 'text-accent')}>
-                {dayIndex}
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'size-1.5 rounded-full sm:hidden',
-                  isActive ? 'bg-accent-foreground' : count > 0 ? 'bg-accent' : 'bg-border-strong',
-                )}
-              />
-            </span>
+      <div
+        role="tablist"
+        aria-label="Day of the week"
+        className="flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto rounded-sm border border-border-strong bg-background sm:grid sm:grid-cols-7 sm:overflow-visible"
+      >
+        {weekdays.map((day, index) => {
+          const isActive = day.value === value
+          const count = counts[day.value]
 
-            <span className="flex w-full items-baseline justify-between gap-1 sm:flex-col sm:items-center sm:gap-1">
-              <span className="text-xs font-bold uppercase tracking-[0.1em] text-current sm:text-sm">
+          return (
+            <button
+              key={day.value}
+              ref={(el) => {
+                tabRefs.current[day.value] = el
+              }}
+              id={tabId(day.value)}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={panelId}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => onChange(day.value)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              className={cn(
+                'relative flex min-h-14 min-w-[4.75rem] shrink-0 snap-start flex-col items-center justify-between gap-1 border-r border-border px-3 py-2.5 text-center transition-colors duration-150 last:border-r-0 focus-visible:-outline-offset-2 sm:min-w-0 sm:py-3',
+                isActive
+                  ? 'bg-accent text-accent-foreground'
+                  : 'bg-surface text-muted-foreground hover:bg-surface-raised hover:text-foreground',
+              )}
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-current sm:text-sm">
                 <span aria-hidden="true">{day.short}</span>
                 <span className="sr-only">{day.label}</span>
               </span>
               <span
                 className={cn(
                   'text-xs font-medium tabular-nums',
-                  isActive ? 'text-accent-foreground/80' : 'text-muted-foreground',
+                  isActive ? 'font-semibold text-accent-foreground' : 'text-muted-foreground',
                 )}
               >
-                {count}
+                {count} {count === 1 ? 'cls' : 'cls'}
                 <span className="sr-only"> {count === 1 ? 'class' : 'classes'}</span>
               </span>
-            </span>
-          </button>
-        )
-      })}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute inset-x-0 bottom-0 h-0.5',
+                  isActive ? 'bg-accent-foreground' : 'bg-transparent',
+                )}
+              />
+            </button>
+          )
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => focusDay(currentIndex + 1, false)}
+        aria-label="Next day"
+        className="inline-flex size-12 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-surface text-foreground transition-colors hover:border-accent hover:text-accent sm:hidden"
+      >
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </button>
     </div>
   )
 }

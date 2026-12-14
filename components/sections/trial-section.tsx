@@ -1,6 +1,11 @@
+'use client'
+
 import { Info } from 'lucide-react'
 import { OpenAssistantButton } from '@/components/assistant-widget'
 import { TrialRequestForm } from '@/components/trial-request-form'
+import { useTrialSelection } from '@/components/trial-selection-context'
+import { memberships } from '@/data/memberships'
+import { programsById } from '@/data/programs'
 
 const steps = [
   'Pick a program and send the request.',
@@ -8,115 +13,105 @@ const steps = [
   'Your first session would start with a short movement check.',
 ]
 
-const guidePaths = [
-  {
-    code: '01',
-    focus: 'Strength & Muscle',
-    match: 'Strength Training · Performance / Starter',
-  },
-  {
-    code: '02',
-    focus: 'Conditioning',
-    match: 'Functional & HIIT · Performance',
-  },
-  {
-    code: '03',
-    focus: '1:1 Coaching',
-    match: 'Personal Training · Performance / Unlimited',
-  },
-]
-
 export function TrialSection() {
+  const { program, plan, contactMethod } = useTrialSelection()
+  const selectedProgram = program ? programsById[program] : undefined
+  const selectedPlan = plan ? memberships.find((m) => m.id === plan) : undefined
+
   return (
     <section id="trial" aria-labelledby="trial-title" className="border-t border-border bg-background">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24 lg:py-32">
-        <div className="border-b border-border pb-4">
-          <div className="hero-enter flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              <span className="text-accent">06</span>
-              <span aria-hidden="true" className="text-border-strong">
-                /
-              </span>
-              <span>NovaFit Intelligence</span>
-            </p>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="text-accent" aria-hidden="true">
-                {'* '}
-              </span>
-              Concept demonstration · Predefined studio guide · No live AI
-            </p>
-          </div>
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="tabular-nums text-accent">05.</span> First step
+          </p>
+          <p className="text-xs font-medium text-muted-foreground">* Portfolio demo · No real booking or storage</p>
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-12 md:items-end">
           <h2
             id="trial-title"
-            className="hero-enter hero-delay-1 font-display-tight text-[clamp(2.5rem,6.8vw,5.75rem)] font-extrabold uppercase text-foreground md:col-span-7"
+            className="font-display-tight text-[clamp(2.4rem,6vw,5.25rem)] font-extrabold uppercase text-foreground md:col-span-7"
           >
-            Smarter training
-            <br />
-            starts <span className="text-accent">here.</span>
+            Request your <span className="text-accent">trial.</span>
           </h2>
-          <p className="hero-enter hero-delay-2 max-w-md text-pretty text-base leading-relaxed text-muted-foreground md:col-span-5 md:justify-self-end md:pb-2">
-            Explore the predefined studio guide to match your training focus with a program and membership, or submit an
-            introductory trial request directly below.
+          <p className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground md:col-span-5 md:justify-self-end md:pb-1">
+            Review your current session selection on the left and complete the demo request form on the right.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-          <div className="flex flex-col gap-8 lg:col-span-5">
+        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          {/* Left column: live selected session summary + onboarding steps + demo disclosure */}
+          <div className="flex flex-col gap-6 lg:col-span-5">
             <div className="rounded-sm border border-border-strong bg-surface p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
-                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                  <span>Guided Matcher Preview</span>
-                </p>
-                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  3 Focus Paths
-                </span>
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="text-foreground">Selected session summary</span>
+                <span>{selectedProgram || selectedPlan ? 'Active context' : 'Empty state'}</span>
               </div>
 
-              <ul className="divide-y divide-border" aria-label="Studio guide focus categories">
-                {guidePaths.map((item) => (
-                  <li key={item.code} className="flex items-baseline justify-between gap-4 py-3.5">
-                    <div className="flex items-baseline gap-2.5">
-                      <span aria-hidden="true" className="text-[11px] font-semibold tabular-nums text-accent">
-                        {item.code}
+              <dl className="mt-4 divide-y divide-border text-sm">
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="text-muted-foreground">Program</dt>
+                  <dd className="text-right font-semibold text-foreground">
+                    {selectedProgram ? (
+                      <span>
+                        {selectedProgram.name}{' '}
+                        <span className="font-normal text-muted-foreground tabular-nums">
+                          (~{selectedProgram.sampleDurationMinutes} min)
+                        </span>
                       </span>
-                      <span className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground">
-                        {item.focus}
-                      </span>
-                    </div>
-                    <span className="text-right text-xs text-muted-foreground">{item.match}</span>
-                  </li>
-                ))}
-              </ul>
+                    ) : (
+                      <span className="font-normal text-muted-foreground">None selected yet</span>
+                    )}
+                  </dd>
+                </div>
 
-              <div className="mt-5 border-t border-border pt-5">
-                <OpenAssistantButton className="w-full sm:w-auto">Open Concept Guide</OpenAssistantButton>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                  Opens the floating studio guide with predefined options that can pre-fill your trial form.
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="text-muted-foreground">Membership</dt>
+                  <dd className="text-right font-semibold text-foreground">
+                    {selectedPlan ? (
+                      <span>
+                        {selectedPlan.name}{' '}
+                        <span className="font-normal text-muted-foreground tabular-nums">
+                          (${selectedPlan.priceUsd}/mo *)
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="font-normal text-muted-foreground">Not chosen yet</span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="text-muted-foreground">Contact method</dt>
+                  <dd className="font-semibold capitalize text-foreground">{contactMethod}</dd>
+                </div>
+              </dl>
+
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Want help narrowing down a goal? You can still preview the predefined concept guide.
                 </p>
+                <div className="mt-3">
+                  <OpenAssistantButton className="w-full sm:w-auto">Open Studio Guide</OpenAssistantButton>
+                </div>
               </div>
             </div>
 
-            <div className="border-t border-border pt-7">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                <span aria-hidden="true" className="text-accent">
-                  {'// '}
-                </span>
-                Intro Session Process
+            <div className="border-t border-border pt-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                How an intro trial works
               </p>
-              <ol className="mt-5 flex flex-col gap-4">
+              <ol className="mt-4 flex flex-col gap-3.5">
                 {steps.map((step, index) => (
-                  <li key={step} className="flex gap-4">
+                  <li key={step} className="flex gap-3.5">
                     <span
                       aria-hidden="true"
-                      className="font-display-tight text-2xl font-extrabold tabular-nums text-accent"
+                      className="font-display-tight text-xl font-extrabold tabular-nums text-accent"
                     >
-                      {String(index + 1).padStart(2, '0')}
+                      {String(index + 1).padStart(2, '0')}.
                     </span>
-                    <span className="pt-0.5 text-sm leading-relaxed text-muted-foreground sm:text-base">{step}</span>
+                    <span className="pt-0.5 text-sm leading-relaxed text-muted-foreground">{step}</span>
                   </li>
                 ))}
               </ol>
