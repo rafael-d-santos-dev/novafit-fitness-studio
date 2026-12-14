@@ -165,10 +165,10 @@ export function ScheduleSection() {
                         size="md"
                         variant="primary"
                         onClick={handlePrefillFromLens}
-                        className="w-full"
+                        className="h-auto min-h-12 w-full whitespace-normal px-4 py-3 text-center leading-snug"
                       >
                         <span>Prefill trial with {lensProgram.name}</span>
-                        <ArrowRight aria-hidden="true" className="size-4" />
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                       </ButtonLink>
                     </div>
                   </div>

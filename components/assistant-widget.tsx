@@ -331,7 +331,7 @@ export function AssistantWidget() {
         type="button"
         aria-expanded={open}
         aria-controls={dialogId}
-        aria-label={open ? 'Close NovaFit concept assistant' : 'Open NovaFit concept assistant'}
+        aria-label={open ? 'Close Guide — NovaFit concept assistant' : 'Studio Guide — open NovaFit concept assistant'}
         onClick={() => setOpen((value) => !value)}
         className={cn(
           'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-md shadow-black/60 transition-colors sm:h-11 sm:gap-2 sm:px-3.5 sm:text-xs',

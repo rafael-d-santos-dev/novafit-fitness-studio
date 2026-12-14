@@ -30,6 +30,7 @@ export function Hero() {
                 alt="An athlete driving through a barbell movement inside the dimly lit NovaFit training floor."
                 fill
                 priority
+                fetchPriority="high"
                 sizes="(min-width: 1024px) 56vw, 100vw"
                 className="hero-reveal-photo object-cover object-[64%_22%]"
               />

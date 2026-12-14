@@ -103,11 +103,11 @@ export function ProgramsSection() {
         <div id={listId} className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Primary weighted spotlight (always pinned first on mobile) */}
           <div className="min-w-0 lg:col-span-8">
-            <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               <span>Stage B · Primary match</span>
-              <a href="#week" className="inline-flex items-center gap-1.5 text-foreground hover:text-accent">
+              <a href="#week" className="inline-flex min-h-11 items-center gap-1.5 text-foreground hover:text-accent">
                 <span>See in weekly timetable</span>
-                <ArrowRight aria-hidden="true" className="size-3.5 text-accent" />
+                <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
               </a>
             </div>
             <ProgramCard
