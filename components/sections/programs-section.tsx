@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ProgramCard } from '@/components/program-card'
 import { useTrialSelection } from '@/components/trial-selection-context'
 import { programs } from '@/data/programs'
@@ -17,6 +17,12 @@ const categoryLabel: Record<Program['category'], string> = {
 export function ProgramsSection() {
   const { program: trialProgramId, setProgram } = useTrialSelection()
   const [activeId, setActiveId] = useState<ProgramId>('strength')
+
+  useEffect(() => {
+    if (trialProgramId) {
+      setActiveId(trialProgramId)
+    }
+  }, [trialProgramId])
 
   const activeIndex = Math.max(
     0,

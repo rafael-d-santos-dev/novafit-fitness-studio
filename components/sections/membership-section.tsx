@@ -6,7 +6,7 @@ import { memberships } from '@/data/memberships'
 import type { MembershipId } from '@/types'
 
 export function MembershipSection() {
-  const [expandedId, setExpandedId] = useState<MembershipId>('performance')
+  const [expandedId, setExpandedId] = useState<MembershipId | null>('performance')
 
   return (
     <section
@@ -47,7 +47,7 @@ export function MembershipSection() {
                 plan={plan}
                 index={index}
                 expanded={expandedId === plan.id}
-                onToggleExpand={() => setExpandedId(plan.id)}
+                onToggleExpand={() => setExpandedId((current) => (current === plan.id ? null : plan.id))}
               />
             </li>
           ))}

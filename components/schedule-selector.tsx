@@ -22,14 +22,18 @@ export function ScheduleSelector({ value, onChange, counts, panelId }: ScheduleS
     weekdays.findIndex((d) => d.value === value),
   )
 
-  const focusDay = (index: number, moveFocus = true) => {
-    const day = weekdays[(index + weekdays.length) % weekdays.length].value
+  const selectDay = (day: Weekday, moveFocus = false) => {
     onChange(day)
     const btn = tabRefs.current[day]
     if (btn) {
       btn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
       if (moveFocus) btn.focus()
     }
+  }
+
+  const focusDay = (index: number, moveFocus = true) => {
+    const day = weekdays[(index + weekdays.length) % weekdays.length].value
+    selectDay(day, moveFocus)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -80,7 +84,7 @@ export function ScheduleSelector({ value, onChange, counts, panelId }: ScheduleS
               aria-selected={isActive}
               aria-controls={panelId}
               tabIndex={isActive ? 0 : -1}
-              onClick={() => onChange(day.value)}
+              onClick={() => selectDay(day.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
                 'relative flex min-h-14 min-w-[4.75rem] shrink-0 snap-start flex-col items-center justify-between gap-1 border-r border-border px-3 py-2.5 text-center transition-colors duration-150 last:border-r-0 focus-visible:-outline-offset-2 sm:min-w-0 sm:py-3',
@@ -99,8 +103,10 @@ export function ScheduleSelector({ value, onChange, counts, panelId }: ScheduleS
                   isActive ? 'font-semibold text-accent-foreground' : 'text-muted-foreground',
                 )}
               >
-                {count} {count === 1 ? 'cls' : 'cls'}
-                <span className="sr-only"> {count === 1 ? 'class' : 'classes'}</span>
+                <span aria-hidden="true">{count} cls</span>
+                <span className="sr-only">
+                  {count} {count === 1 ? 'class' : 'classes'}
+                </span>
               </span>
               <span
                 aria-hidden="true"

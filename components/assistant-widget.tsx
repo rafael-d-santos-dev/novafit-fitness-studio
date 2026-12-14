@@ -67,7 +67,8 @@ export function AssistantWidget() {
   const [entries, setEntries] = useState<ConversationEntry[]>(createInitialEntries)
 
   const launcherRef = useRef<HTMLButtonElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const dialogId = useId()
   const titleId = useId()
@@ -75,7 +76,10 @@ export function AssistantWidget() {
   const currentStep = assistantSteps[currentStepId]
 
   useEffect(() => {
-    const onExternalOpen = () => setOpen(true)
+    const onExternalOpen = () => {
+      previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      setOpen(true)
+    }
     window.addEventListener(OPEN_ASSISTANT_EVENT, onExternalOpen)
     return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, onExternalOpen)
   }, [])
@@ -83,13 +87,14 @@ export function AssistantWidget() {
   useEffect(() => {
     if (!open) return
 
-    closeButtonRef.current?.focus()
+    dialogRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
         setOpen(false)
-        launcherRef.current?.focus()
+        const target = previousFocusRef.current
+        requestAnimationFrame(() => (target && target.isConnected ? target : launcherRef.current)?.focus())
       }
     }
 
@@ -111,7 +116,17 @@ export function AssistantWidget() {
 
   const handleClose = () => {
     setOpen(false)
-    requestAnimationFrame(() => launcherRef.current?.focus())
+    const target = previousFocusRef.current
+    requestAnimationFrame(() => (target && target.isConnected ? target : launcherRef.current)?.focus())
+  }
+
+  const handleLauncherToggle = () => {
+    if (open) {
+      handleClose()
+      return
+    }
+    previousFocusRef.current = launcherRef.current
+    setOpen(true)
   }
 
   const handleSelectOption = (option: AssistantOption) => {
@@ -154,18 +169,23 @@ export function AssistantWidget() {
     <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
       {open && (
         <section
+          ref={dialogRef}
           id={dialogId}
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}
-          className="fixed bottom-[4.5rem] right-4 z-50 flex max-h-[min(38rem,calc(100dvh-5.75rem))] w-[calc(100vw-2rem)] max-w-[26rem] flex-col overflow-hidden rounded-sm border border-border-strong bg-background shadow-2xl shadow-black/90 sm:bottom-24 sm:right-6 sm:max-h-[min(38rem,calc(100dvh-7.5rem))]"
+          tabIndex={-1}
+          className="fixed bottom-[4.5rem] right-4 z-50 flex max-h-[min(38rem,calc(100dvh-5.75rem))] w-[calc(100vw-2rem)] max-w-[26rem] flex-col overflow-hidden rounded-sm border border-border-strong bg-background shadow-2xl shadow-black/90 focus:outline-none sm:bottom-24 sm:right-6 sm:max-h-[min(38rem,calc(100dvh-7.5rem))]"
         >
-          <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border-strong bg-surface px-4 py-3">
+          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border-strong bg-surface px-4 py-2.5 sm:py-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <span className="text-accent">Guide</span> · Concept Demonstration
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <span className="text-accent">Guide</span> · Concept Demo
               </p>
-              <h2 id={titleId} className="font-display-tight mt-1 text-2xl font-extrabold uppercase text-foreground">
+              <h2
+                id={titleId}
+                className="font-display-tight mt-0.5 text-xl font-extrabold uppercase text-foreground sm:text-2xl"
+              >
                 NovaFit Assistant
               </h2>
             </div>
@@ -181,7 +201,6 @@ export function AssistantWidget() {
                 <RotateCcw aria-hidden="true" className="size-4" />
               </button>
               <button
-                ref={closeButtonRef}
                 type="button"
                 onClick={handleClose}
                 aria-label="Close assistant"
@@ -332,7 +351,7 @@ export function AssistantWidget() {
         aria-expanded={open}
         aria-controls={dialogId}
         aria-label={open ? 'Close Guide — NovaFit concept assistant' : 'Studio Guide — open NovaFit concept assistant'}
-        onClick={() => setOpen((value) => !value)}
+        onClick={handleLauncherToggle}
         className={cn(
           'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-md shadow-black/60 transition-colors sm:h-11 sm:gap-2 sm:px-3.5 sm:text-xs',
           open

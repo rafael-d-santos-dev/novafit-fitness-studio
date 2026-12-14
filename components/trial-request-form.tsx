@@ -156,6 +156,8 @@ export function TrialRequestForm() {
     setStatus('idle')
     setSubmitAttempted(false)
     setErrors({})
+    setFields(emptyFields)
+    setSubmittedName('')
     setProgram('')
     setPlan('')
     setContactMethod('email')
@@ -204,7 +206,7 @@ export function TrialRequestForm() {
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm">
             {errorEntries.map((name) => (
               <li key={name}>
-                <a href={`#trial-${name}`} className="underline underline-offset-2 hover:text-accent">
+                <a href={`#trial-${name}`} className="inline-block py-1 underline underline-offset-2 hover:text-accent">
                   {errors[name]}
                 </a>
               </li>
