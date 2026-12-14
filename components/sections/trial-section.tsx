@@ -20,15 +20,18 @@ export function TrialSection() {
 
   return (
     <section id="trial" aria-labelledby="trial-title" className="border-t border-border bg-background">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            <span className="tabular-nums text-accent">05.</span> First step
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24 lg:py-28">
+        <div
+          data-reveal=""
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 text-xs"
+        >
+          <p className="font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="tabular-nums text-accent">06.</span> First step
           </p>
-          <p className="text-xs font-medium text-muted-foreground">* Portfolio demo · No real booking or storage</p>
+          <p className="font-medium text-muted-foreground">* Portfolio demo · No real booking or storage</p>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-12 md:items-end">
+        <div data-reveal="" className="mt-8 grid gap-6 md:grid-cols-12 md:items-end">
           <h2
             id="trial-title"
             className="font-display-tight text-[clamp(2.4rem,6vw,5.25rem)] font-extrabold uppercase text-foreground md:col-span-7"
@@ -41,22 +44,22 @@ export function TrialSection() {
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-          {/* Left column: live selected session summary + onboarding steps + demo disclosure */}
-          <div className="flex flex-col gap-6 lg:col-span-5">
-            <div className="rounded-sm border border-border-strong bg-surface p-6">
-              <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                <span className="text-foreground">Selected session summary</span>
+          {/* Left column: unboxed live trial summary + 3 numbered steps + demo notice */}
+          <div className="flex flex-col gap-8 lg:col-span-5">
+            <div className="border-y border-border-strong py-6">
+              <div className="flex items-center justify-between gap-2 pb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="text-foreground">Your selection</span>
                 <span>{selectedProgram || selectedPlan ? 'Active context' : 'Empty state'}</span>
               </div>
 
-              <dl className="mt-4 divide-y divide-border text-sm">
+              <dl className="divide-y divide-border text-sm">
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="text-muted-foreground">Program</dt>
                   <dd className="text-right font-semibold text-foreground">
                     {selectedProgram ? (
                       <span>
                         {selectedProgram.name}{' '}
-                        <span className="font-normal text-muted-foreground tabular-nums">
+                        <span className="font-normal tabular-nums text-muted-foreground">
                           (~{selectedProgram.sampleDurationMinutes} min)
                         </span>
                       </span>
@@ -72,7 +75,7 @@ export function TrialSection() {
                     {selectedPlan ? (
                       <span>
                         {selectedPlan.name}{' '}
-                        <span className="font-normal text-muted-foreground tabular-nums">
+                        <span className="font-normal tabular-nums text-muted-foreground">
                           (${selectedPlan.priceUsd}/mo *)
                         </span>
                       </span>
@@ -88,17 +91,13 @@ export function TrialSection() {
                 </div>
               </dl>
 
-              <div className="mt-4 border-t border-border pt-4">
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Want help narrowing down a goal? You can still preview the predefined concept guide.
-                </p>
-                <div className="mt-3">
-                  <OpenAssistantButton className="w-full sm:w-auto">Open Studio Guide</OpenAssistantButton>
-                </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                <p className="text-xs text-muted-foreground">Need help picking a focus?</p>
+                <OpenAssistantButton className="w-full sm:w-auto">Open Studio Guide</OpenAssistantButton>
               </div>
             </div>
 
-            <div className="border-t border-border pt-6">
+            <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 How an intro trial works
               </p>

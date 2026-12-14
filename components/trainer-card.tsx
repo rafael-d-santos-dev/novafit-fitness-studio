@@ -1,5 +1,10 @@
+'use client'
+
+import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 import { SafeImage } from '@/components/safe-image'
 import { weekdays } from '@/data/schedule'
+import { cn } from '@/lib/utils'
 import type { ScheduledClass, Trainer } from '@/types'
 
 const dayShortByValue = Object.fromEntries(weekdays.map((d) => [d.value, d.short]))
@@ -13,58 +18,65 @@ export function TrainerCard({
   index?: number
   classes?: ScheduledClass[]
 }) {
+  const [expanded, setExpanded] = useState(index === 0)
   const titleId = `trainer-${trainer.id}`
+  const detailsId = `trainer-${trainer.id}-details`
   const indexLabel = String(index + 1).padStart(2, '0')
 
   return (
     <article
       aria-labelledby={titleId}
-      className="flex flex-col overflow-hidden rounded-sm border border-border-strong bg-surface md:flex-row"
+      className={cn('flex flex-col', index % 2 === 1 && 'lg:mt-10')}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-raised md:w-[46%] md:shrink-0">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-border-strong bg-surface">
         <SafeImage
           src={trainer.image}
           alt={trainer.imageAlt}
-          sizes="(min-width: 1024px) 28vw, (min-width: 768px) 42vw, 100vw"
-          className="object-cover object-[50%_18%]"
+          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 46vw, 100vw"
+          className="object-cover object-[50%_16%]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface/75 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0A0A]/80 via-[#0A0A0A]/25 to-transparent"
         />
+        <span
+          aria-hidden="true"
+          className="font-display-tight absolute bottom-3 left-3 text-xl font-extrabold tabular-nums text-accent"
+        >
+          {indexLabel}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
-        <div>
-          <p className="border-b border-border pb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            <span aria-hidden="true" className="tabular-nums text-accent">
-              {indexLabel}.
-            </span>{' '}
-            Lead coach spotlight
-          </p>
+      <div className="mt-4 border-b border-border pb-4">
+        <h3 id={titleId} className="font-display-tight text-3xl font-extrabold uppercase text-foreground">
+          {trainer.displayName}
+        </h3>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">{trainer.role}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{trainer.specialties.join(' · ')}</p>
+      </div>
 
-          <h3
-            id={titleId}
-            className="font-display-tight mt-5 text-4xl font-extrabold uppercase text-foreground sm:text-5xl"
-          >
-            {trainer.displayName}
-          </h3>
-          <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent">{trainer.role}</p>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={detailsId}
+        onClick={() => setExpanded((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:text-accent"
+      >
+        <span>{expanded ? 'Hide bio & sessions' : 'Bio & sessions'}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn('size-4 shrink-0 text-accent transition-transform duration-200', expanded && 'rotate-180')}
+        />
+      </button>
 
-          <p className="mt-4 max-w-prose text-pretty text-base leading-relaxed text-muted-foreground">{trainer.intro}</p>
-
-          <div className="mt-6 border-t border-border pt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Coaching focus</p>
-            <p className="mt-2 text-sm text-foreground">{trainer.specialties.join(' · ')}</p>
-          </div>
-        </div>
-
+      <div id={detailsId} hidden={!expanded} className="space-y-4 pt-1">
+        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{trainer.intro}</p>
         {classes.length > 0 && (
-          <div className="mt-6 border-t border-border pt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Sample sessions in timetable
+          <div className="border-t border-border pt-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Sample sessions
             </p>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-muted-foreground tabular-nums">
+            <ul className="mt-2 space-y-1.5 text-xs tabular-nums text-muted-foreground">
               {classes.slice(0, 3).map((cls) => (
                 <li key={cls.id} className="flex items-center justify-between gap-3">
                   <span className="text-foreground">{cls.name}</span>

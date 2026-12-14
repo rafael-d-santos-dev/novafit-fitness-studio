@@ -18,8 +18,8 @@ export function ClassList({
 }) {
   if (classes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-border-strong bg-surface/60 px-6 py-16 text-center">
-        <div className="flex size-12 items-center justify-center rounded-sm border border-border-strong bg-background">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-border-strong bg-background/60 px-6 py-16 text-center">
+        <div className="flex size-12 items-center justify-center rounded-sm border border-border-strong bg-surface">
           <CalendarX2 aria-hidden="true" className="size-6 text-accent" />
         </div>
         <div className="space-y-2">
@@ -36,7 +36,7 @@ export function ClassList({
   }
 
   return (
-    <ul className="divide-y divide-border border-y border-border-strong" aria-label={`${dayLabel} timetable`}>
+    <ul className="divide-y divide-border-strong border-y border-border-strong" aria-label={`${dayLabel} timetable`}>
       {classes.map((session) => {
         const trainer = trainersById[session.trainerId]
         const isSelected = session.id === selectedClassId
@@ -48,8 +48,8 @@ export function ClassList({
               aria-pressed={isSelected}
               onClick={() => onSelectClass(session)}
               className={cn(
-                'grid min-h-16 w-full grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-3 py-4 text-left transition-colors duration-150 sm:px-4',
-                isSelected ? 'bg-surface-raised' : 'bg-transparent hover:bg-surface/60',
+                'grid min-h-16 w-full grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-3 py-5 text-left transition-colors duration-150 sm:px-4',
+                isSelected ? 'bg-background' : 'bg-transparent hover:bg-background/50',
               )}
             >
               <span className="font-display-tight text-2xl font-extrabold tabular-nums text-foreground sm:text-3xl">
@@ -59,19 +59,17 @@ export function ClassList({
               <span className="min-w-0">
                 <span className="block text-base font-semibold text-foreground">{session.name}</span>
                 <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
-                  {trainer?.displayName ?? 'Coach'} · {session.durationMinutes} min · {session.intensity} intensity
+                  {trainer?.displayName ?? 'Coach'} · {session.durationMinutes} min · {session.intensity}
                 </span>
               </span>
 
               <span
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-sm border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em]',
-                  isSelected
-                    ? 'border-accent bg-accent text-accent-foreground'
-                    : 'border-border-strong text-muted-foreground',
+                  'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em]',
+                  isSelected ? 'text-accent' : 'text-muted-foreground',
                 )}
               >
-                {isSelected && <Check aria-hidden="true" className="size-3.5" />}
+                {isSelected && <Check aria-hidden="true" className="size-3.5 shrink-0" />}
                 <span>{isSelected ? 'Active' : 'Inspect'}</span>
               </span>
             </button>
